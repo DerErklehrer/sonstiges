@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertretungsstunden | Aktiv in den Tag starten</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#203841;background:#f7f3ed;line-height:1.55;--accent:#941c4b;--border:#dfd3c7}
+*{box-sizing:border-box}
+body{margin:0}
+main,header .wrap{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
+header{background:#203841;color:#fffaf0;border-bottom:5px solid #eea64c}
+header .wrap{padding:.65rem 0;font-weight:700}
+header .overview-link{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .8rem;border:1px solid #fffaf0;border-radius:8px;color:#fffaf0;text-decoration:none}
+header .overview-link:hover,header .overview-link:focus-visible{background:#fffaf0;color:#203841;outline-color:#eea64c}
+main{padding:clamp(1.7rem,5vw,3.8rem) 0 3rem}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2rem,6.6vw,4.35rem);letter-spacing:-.05em;line-height:1.05;margin:.36rem 0 .76rem;max-width:22ch}
+h2{font-size:clamp(1.35rem,3.3vw,2rem);line-height:1.2;letter-spacing:-.025em}
+h3{font-size:1.22rem}
+.meta,.time{color:var(--accent);font-weight:750;font-size:.95rem}
+p{max-width:72ch}
+.summary{font-size:1.1rem}
+section{margin-top:2rem}
+.section-heading{display:flex;align-items:baseline;gap:.45rem 1rem;flex-wrap:wrap;margin-bottom:.6rem}
+.player{background:#f7f3ed;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:1rem}
+iframe{display:block;width:100%;height:clamp(550px,62vw,680px);border:0}
+iframe.player-fullscreen-fallback{position:fixed;inset:0;width:100%;height:100%;z-index:10}
+a{color:var(--accent);font-weight:700;text-underline-offset:.2em}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.links{display:flex;flex-wrap:wrap;gap:.35rem 1.15rem;margin-top:.7rem}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.85rem}
+.choices article{background:#fffaf3;border:1px solid var(--border);border-radius:14px;padding:1rem 1.15rem}
+.choices p{margin-top:.35rem}
+#wahlzeit{scroll-margin-top:1rem}
+@media(max-width:700px){.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="overview-link" href="../vertretung/">Alle Vertretungsstunden</a></div></header>
+<main>
+<p class="meta">Vertretung erste Stunde · 42 Minuten</p>
+<h1>Aktiv in den Tag starten</h1>
+<p class="summary">Bleib am Platz. Nach der Bewegung kannst du leise lesen, zeichnen oder schreiben. Halte dafür Papier und einen Stift bereit.</p>
+
+<section aria-labelledby="bewegung">
+  <div class="section-heading"><span class="time">Minute 0–22</span><h2 id="bewegung">Bewegung am Platz</h2></div>
+  <p>Stell dich an deinen Platz und halte einen festen Stuhl bereit. Die stumme Animation führt dich 20 Minuten durch Aufwärmen, zwei aktive Runden im Stand und Übungen aus Pilates und Yoga im Sitzen. Mach kleine Schritte, setz die Füße leise auf und bleib am Schluss für die Wahlzeit sitzen.</p>
+  <div class="player"><iframe src="mitmachen.html" title="20 Minuten Bewegung am Platz" allow="fullscreen" allowfullscreen></iframe></div>
+  <p class="links"><a href="mitmachen.html">Animation einzeln öffnen</a><a href="#wahlzeit">Zur stillen Wahlzeit</a></p>
+</section>
+
+<section id="wahlzeit" aria-labelledby="wahl">
+  <div class="section-heading"><span class="time">Minute 22–39</span><h2 id="wahl">Stille Wahlzeit</h2></div>
+  <p>Wähle eine Beschäftigung. Wenn du fertig bist, kannst du zu einer anderen wechseln. Deine Zeichnung oder dein Text bleibt bei dir.</p>
+  <div class="choices">
+    <article><h3>Lesen</h3><p>Lies in einem Buch, das du dabeihast.</p></article>
+    <article><h3>Zeichnen</h3><p>Zeichne einen Gegenstand von deinem Tisch. Stell dir vor, er wäre so groß wie ein Haus. Zeichne, wie Menschen ihn nutzen könnten.</p></article>
+    <article><h3>Schreiben</h3><p>Beginne mit „Heute Morgen war etwas anders als sonst.“ Schreib die Szene weiter. Du kannst sie erfinden.</p></article>
+  </div>
+</section>
+
+<section aria-labelledby="abschluss">
+  <div class="section-heading"><span class="time">Minute 39–42</span><h2 id="abschluss">Abschluss</h2></div>
+  <p>Beende deinen Satz oder deine Zeichnung. Räume leise auf und leg bereit, was du für die nächste Stunde brauchst.</p>
+</section>
+</main>
+</body>
+</html>
