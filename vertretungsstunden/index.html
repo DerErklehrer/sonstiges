@@ -23,6 +23,7 @@ section{margin-top:2rem}
 .section-heading{display:flex;align-items:baseline;gap:.45rem 1rem;flex-wrap:wrap;margin-bottom:.6rem}
 .player{background:#f7f3ed;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:1rem}
 iframe{display:block;width:100%;height:clamp(550px,62vw,680px);border:0}
+iframe.player-fullscreen-fallback{position:fixed;inset:0;width:100%;height:100%;z-index:10}
 a{color:var(--accent);font-weight:700;text-underline-offset:.2em}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .links{display:flex;flex-wrap:wrap;gap:.35rem 1.15rem;margin-top:.7rem}
@@ -43,8 +44,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 <section aria-labelledby="bewegung">
   <div class="section-heading"><span class="time">Minute 0–8</span><h2 id="bewegung">Bewegung am Platz</h2></div>
   <p>Nimm dir kurz Zeit, am Platz anzukommen. Die stumme Animation zeigt alle Übungen und läuft 5 Minuten. Setz dich danach leise hin.</p>
-  <div class="player"><iframe src="../" title="Fünf Minuten Bewegung am Platz" allow="fullscreen" allowfullscreen></iframe></div>
-  <p class="links"><a href="../">Animation einzeln öffnen</a><a href="#wahlzeit">Zur stillen Wahlzeit</a></p>
+  <div class="player"><iframe src="../?v=zeitleiste" title="Fünf Minuten Bewegung am Platz" allow="fullscreen" allowfullscreen></iframe></div>
+  <p class="links"><a href="../?v=zeitleiste">Animation einzeln öffnen</a><a href="#wahlzeit">Zur stillen Wahlzeit</a></p>
 </section>
 
 <section id="wahlzeit" aria-labelledby="wahl">
