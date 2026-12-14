@@ -10,7 +10,9 @@
 body{margin:0}
 main,header .wrap{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
 header{background:#203841;color:#fffaf0;border-bottom:5px solid #eea64c}
-header .wrap{padding:.9rem 0;font-weight:700}
+header .wrap{padding:.65rem 0;font-weight:700}
+header .overview-link{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .8rem;border:1px solid #fffaf0;border-radius:8px;color:#fffaf0;text-decoration:none}
+header .overview-link:hover,header .overview-link:focus-visible{background:#fffaf0;color:#203841;outline-color:#eea64c}
 main{padding:clamp(1.7rem,5vw,3.8rem) 0 3rem}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(2rem,6.6vw,4.35rem);letter-spacing:-.05em;line-height:1.05;margin:.36rem 0 .76rem;max-width:22ch}
@@ -35,7 +37,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 </style>
 </head>
 <body>
-<header><div class="wrap">Vertretungsstunden</div></header>
+<header><div class="wrap"><a class="overview-link" href="../vertretung/">Alle Vertretungsstunden</a></div></header>
 <main>
 <p class="meta">Vertretung erste Stunde · 42 Minuten</p>
 <h1>Ruhig in den Tag starten</h1>
