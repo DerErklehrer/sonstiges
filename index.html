@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bewegung am Platz</title>
+<style>
+:root {
+  font-family: system-ui, sans-serif;
+  color: #233740;
+  background: #f7f3ed;
+  --ink: #203841;
+  --paper: #fffcf6;
+  --accent: #a62253;
+  --gold: #f5ac51;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; }
+.player { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; background: #f7f3ed; }
+.player.expanded { position: fixed; inset: 0; z-index: 1; overflow: auto; }
+header, footer { padding-inline: clamp(20px, 5vw, 76px); }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 20px; }
+h1 { margin: 0; font-size: clamp(1.05rem, 2vw, 1.65rem); letter-spacing: -.025em; }
+#round { font-size: clamp(.85rem, 1.45vw, 1.18rem); font-weight: 650; color: #6f2445; }
+.stage { display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); margin-inline: clamp(20px, 5vw, 76px); overflow: hidden; border-radius: 24px; min-height: 390px; }
+.prompt { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; justify-content: center; padding: clamp(23px, 4vw, 62px); gap: 1.1rem; }
+#instruction { margin: 0; font-size: clamp(2.15rem, 5.2vw, 5.5rem); line-height: 1.08; letter-spacing: -.045em; overflow-wrap: anywhere; }
+#detail { margin: 0; max-width: 24ch; font-size: clamp(1.2rem, 2.35vw, 2.2rem); line-height: 1.26; color: #ffca83; font-weight: 550; }
+.figure { position: relative; min-height: 200px; background: #fffaf0; display: grid; place-items: center; }
+canvas { display: block; position: absolute; width: 100%; height: 100%; inset: 0; }
+footer { display: grid; gap: 12px; padding-block: 16px 21px; }
+.progress { width: 100%; height: 7px; background: #e4d8d0; border-radius: 20px; overflow: hidden; }
+#bar { width: 100%; transform: scaleX(0); transform-origin: left center; height: 100%; background: var(--accent); }
+.controls { display: flex; gap: 10px; align-items: center; }
+button { min-height: 45px; font: inherit; font-weight: 700; border: 1px solid #c9b9ae; border-radius: 12px; color: var(--ink); background: var(--paper); cursor: pointer; padding: 8px 14px; white-space: nowrap; }
+button:hover { background: #efe7db; }
+button:focus-visible { outline: 3px solid #a62253; outline-offset: 3px; }
+#play { background: var(--accent); border-color: var(--accent); color: white; }
+#play:hover { background: #8b1944; }
+#clock { margin-left: auto; font-size: clamp(.85rem, 1.55vw, 1.15rem); font-weight: 660; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 700px) {
+  header, footer { padding-block: 10px; }
+  .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(205px, 1fr); min-height: 0; border-radius: 16px; }
+  .prompt { gap: .55rem; min-height: 153px; }
+  .figure { min-height: 205px; }
+}
+@media (max-width: 410px) {
+  header, footer { padding-inline: 12px; }
+  .stage { margin-inline: 12px; }
+  button { padding-inline: 9px; font-size: .9rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  header, footer { padding-block: 7px; }
+  footer { gap: 5px; }
+  .stage, .figure { min-height: 0; }
+  #instruction { font-size: clamp(1.6rem, 6.7vh, 3.4rem); }
+  #detail { font-size: clamp(1rem, 4.5vh, 2rem); }
+}
+</style>
+</head>
+<body>
+<main class="player" id="player">
+  <header>
+    <h1>Bewegung am Platz</h1>
+    <div id="round"></div>
+  </header>
+  <section class="stage" aria-label="Mitmachanimation">
+    <div class="prompt" aria-live="polite" aria-atomic="true">
+      <h2 id="instruction">Mach an deinem Platz mit.</h2>
+      <p id="detail">Setz die Füße leise auf. Du kannst im Sitzen mitmachen.</p>
+    </div>
+    <div class="figure"><canvas id="figure" aria-hidden="true"></canvas></div>
+  </section>
+  <footer>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <div class="controls">
+      <button id="play" type="button">Start</button>
+      <button id="fullscreen" type="button" aria-pressed="false">Vollbild</button>
+      <span id="clock" aria-label="Abspielzeit">0:00 / 5:00</span>
+    </div>
+  </footer>
+</main>
+<script>
+'use strict';
+
+const exercises = [
+  { id: 'forward', title: 'Kreise die Schultern nach vorn.', duration: 20, period: 4 },
+  { id: 'backward', title: 'Kreise die Schultern nach hinten.', duration: 20, period: 4 },
+  { id: 'heels', title: 'Hebe abwechselnd die Fersen.', detail: 'Die Zehen bleiben am Boden.', duration: 20, period: 2 },
+  { id: 'hands', title: 'Öffne und schließe die Hände.', duration: 20, period: 2 },
+  { id: 'steps', title: 'Hebe abwechselnd einen Fuß.', detail: 'Setz ihn leise ab.', duration: 24, period: 1.5 },
+  { id: 'toes', title: 'Geh auf die Zehenspitzen.', detail: 'Senk die Fersen langsam.', duration: 15, period: 3 },
+  { id: 'opposite', title: 'Hebe Hand und Gegenferse.', detail: 'Rechte Hand, linke Ferse. Dann umgekehrt.', duration: 24, period: 1.5 },
+  { id: 'loosen', title: 'Lass die Arme hängen.', detail: 'Kreise locker mit den Schultern.', duration: 7, period: 3.5 }
+];
+let roundDuration = 0;
+const sequence = exercises.map(exercise => {
+  const cue = { ...exercise, start: roundDuration };
+  roundDuration += cue.duration;
+  return cue;
+});
+const duration = roundDuration * 2;
+
+const player = document.querySelector('#player');
+const play = document.querySelector('#play');
+const fullscreen = document.querySelector('#fullscreen');
+const instruction = document.querySelector('#instruction');
+const detail = document.querySelector('#detail');
+const round = document.querySelector('#round');
+const clock = document.querySelector('#clock');
+const bar = document.querySelector('#bar');
+const canvas = document.querySelector('#figure');
+const ctx = canvas.getContext('2d');
+
+let position = 0;
+let started = false;
+let startTime = null;
+let frame = null;
+let lastCue = '';
+let lastSecond = -1;
+let width = 0;
+let height = 0;
+let pixelRatio = 1;
+
+const ink = '#203841';
+const muted = '#49717a';
+const magenta = '#a62253';
+const orange = '#e79035';
+const tau = Math.PI * 2;
+
+function line(points, color, weight) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = weight;
+  ctx.stroke();
+}
+
+function oval(x, y, rx, ry, color) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, tau);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function torso(x, y, w, h, color) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(w * .37, 24));
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function shoe(heel, dx, dy, color) {
+  const toe = [heel[0] + dx, heel[1] + dy];
+  line([heel, toe], color, 13);
+  oval(toe[0], toe[1], 6.5, 6.5, color);
+}
+
+function arrow(points) {
+  line(points, orange, 4);
+  const end = points.at(-1);
+  const previous = points.at(-2);
+  const direction = Math.atan2(end[1] - previous[1], end[0] - previous[0]);
+  line([
+    [end[0] - 11 * Math.cos(direction - .53), end[1] - 11 * Math.sin(direction - .53)],
+    end,
+    [end[0] - 11 * Math.cos(direction + .53), end[1] - 11 * Math.sin(direction + .53)]
+  ], orange, 4);
+}
+
+function openHand(x, y, openness) {
+  oval(x, y, 9.5, 11, magenta);
+  for (let finger = 0; finger < 4; finger++) {
+    const offset = (finger - 1.5) * 4.7;
+    const length = (finger === 1 || finger === 2 ? 19 : 15) * openness;
+    line([[x + offset * .62, y - 5], [x + offset * (1 + .26 * openness), y - 7 - length]], magenta, 5.1);
+  }
+  line([[x - 5, y + 3], [x - 8 - 7 * openness, y - 3 - 3 * openness]], magenta, 6);
+}
+
+function frontFigure(action, phase, move, side) {
+  const handAction = action === 'hands';
+  const diagonal = action === 'opposite';
+  // The figure faces the class. Its right hand appears on the left of the screen.
+  const legSide = diagonal ? -side : side;
+  const both = action === 'toes';
+  const heelAction = action === 'heels' || diagonal || both;
+  const rise = both ? 13 * move : 0;
+  const step = action === 'steps';
+  const shift = step ? -side * move * 6 : 0;
+
+  oval(0, 155, 94, 10, '#f2e5d6');
+  line([[-120, 151], [120, 151]], '#dfcdb9', 2);
+  for (const sign of [-1, 1]) {
+    const selected = sign === legSide || both;
+    const heel = heelAction && selected ? 16 * move : 0;
+    const lift = step && selected ? 27 * move : 0;
+    const x = sign * 31;
+    const knee = [x + shift + (lift ? sign * 9 * move : 0), 91 - lift * .85 - rise * .75];
+    const footWidth = Math.sqrt(19 ** 2 - heel ** 2);
+    const ankle = [x + shift * .25 + sign * (19 - footWidth), 137 - lift - heel];
+    const color = selected && (heelAction || step) ? magenta : muted;
+    line([[sign * 22 + shift, 30 - rise], knee, ankle], color, 20);
+    shoe(ankle, sign * footWidth, heel, color);
+    if (selected && (heelAction || step)) {
+      arrow([[sign * 92, 136], [sign * 92, 104]]);
+    }
+  }
+
+  torso(-33 + shift, -63 - rise, 66, 104, ink);
+  line([[shift, -70 - rise], [shift, -55 - rise]], ink, 15);
+  oval(shift, -95 - rise, 24, 27, ink);
+
+  for (const sign of [-1, 1]) {
+    const handUp = diagonal && sign === side;
+    const raised = handUp ? move : 0;
+    const shoulder = [sign * 27 + shift, -52 - rise];
+    const elbow = [sign * (handAction ? 62 : 43) + shift, -3 - rise - raised * 17];
+    const handX = sign * (handAction ? 62 : 45 + raised * 24) + shift;
+    const handY = handAction ? -38 : 28 - rise - raised * 103;
+    const color = handUp || handAction ? magenta : ink;
+    line([shoulder, elbow, [handX, handY]], color, 15);
+    if (handAction) {
+      openHand(handX, handY, (1 - Math.cos(tau * phase)) / 2);
+    } else {
+      oval(handX, handY, 8, 9, color);
+    }
+    if (handUp) arrow([[sign * 98, 3], [sign * 98, -65]]);
+  }
+}
+
+function shoulderFigure(action, phase) {
+  // Profile faces screen right. Starting at the bottom, forward travels back, up, then forward.
+  const direction = action === 'backward' ? -1 : 1;
+  const angle = Math.PI / 2 + tau * phase * direction;
+  const shoulderX = 12 * Math.cos(angle);
+  const shoulderY = -54 + 10 * Math.sin(angle);
+  oval(2, 155, 85, 10, '#f2e5d6');
+  line([[-119, 151], [130, 151]], '#dfcdb9', 2);
+  for (const x of [-14, 12]) {
+    line([[x, 30], [x + 2, 90], [x - 3, 137]], muted, 20);
+    shoe([x - 3, 137], 22, 4, muted);
+  }
+  torso(-26, -63, 53, 102, ink);
+  line([[0, -72], [3, -56]], ink, 15);
+  oval(8, -95, 23, 27, ink);
+  line([[shoulderX, shoulderY], [shoulderX * .55 + 9, -9 + (shoulderY + 53) * .55],
+    [shoulderX * .4 + 8, 28 + (shoulderY + 53) * .25]], magenta, 16);
+  oval(shoulderX, shoulderY, 10, 10, magenta);
+
+  const points = [];
+  for (let i = 0; i <= 25; i++) {
+    const a = angle - direction * (4.65 - i * .186);
+    points.push([79 + 21 * Math.cos(a), -55 + 21 * Math.sin(a)]);
+  }
+  arrow(points);
+}
+
+function draw(action, localTime, period) {
+  if (!width || !height) return;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.translate(width * .5, height * .48);
+  const scale = Math.min(width / 329, height / 327);
+  ctx.scale(scale, scale);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  oval(0, -2, 145, 145, '#faebd9');
+
+  const index = Math.floor(localTime / period);
+  const phase = localTime / period - index;
+  const move = Math.sin(Math.PI * phase) ** 2;
+  const side = index % 2 === 0 ? -1 : 1;
+  if (['forward', 'backward', 'loosen'].includes(action)) {
+    shoulderFigure(action, phase);
+  } else {
+    frontFigure(action, phase, move, side);
+  }
+  ctx.restore();
+}
+
+function format(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function render() {
+  const ended = position >= duration;
+  const active = started && !ended;
+  const roundIndex = Math.floor(position / roundDuration);
+  const inRound = position % roundDuration;
+  const exercise = active ? sequence.findLast(cue => cue.start <= inRound) : null;
+  const cueKey = exercise ? roundIndex + exercise.id : ended ? 'end' : 'intro';
+  if (cueKey !== lastCue) {
+    instruction.textContent = exercise ? exercise.title : ended ? 'Setz dich leise hin.' : 'Mach an deinem Platz mit.';
+    detail.textContent = exercise ? exercise.detail || '' : ended ? 'Wähle jetzt Lesen, Zeichnen oder Schreiben.' : 'Setz die Füße leise auf. Du kannst im Sitzen mitmachen.';
+    detail.hidden = !detail.textContent;
+    round.textContent = exercise ? 'Runde ' + (roundIndex + 1) + ' von 2' : ended ? 'Fertig' : '';
+    lastCue = cueKey;
+  }
+  const wholeSecond = Math.floor(position);
+  if (wholeSecond !== lastSecond) {
+    clock.textContent = format(wholeSecond) + ' / ' + format(duration);
+    lastSecond = wholeSecond;
+  }
+  bar.style.transform = 'scaleX(' + position / duration + ')';
+  draw(exercise?.id ?? 'rest', exercise ? inRound - exercise.start : 0, exercise?.period ?? 1);
+}
+
+function tick(timestamp) {
+  position = Math.min(duration, Math.max(0, (timestamp - startTime) / 1000));
+  render();
+  if (position === duration) {
+    startTime = null;
+    frame = null;
+    play.textContent = 'Noch einmal';
+    return;
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function togglePlayback() {
+  if (startTime !== null) {
+    position = Math.min(duration, (performance.now() - startTime) / 1000);
+    cancelAnimationFrame(frame);
+    frame = null;
+    startTime = null;
+    render();
+    play.textContent = position === duration ? 'Noch einmal' : 'Weiter';
+    return;
+  }
+  if (position >= duration) position = 0;
+  started = true;
+  startTime = performance.now() - position * 1000;
+  play.textContent = 'Pause';
+  render();
+  frame = requestAnimationFrame(tick);
+}
+
+function syncFullscreen() {
+  const expanded = Boolean(document.fullscreenElement) || player.classList.contains('expanded');
+  fullscreen.textContent = expanded ? 'Vollbild verlassen' : 'Vollbild';
+  fullscreen.setAttribute('aria-pressed', String(expanded));
+}
+
+async function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    await document.exitFullscreen();
+  } else if (player.classList.contains('expanded')) {
+    player.classList.remove('expanded');
+  } else {
+    try {
+      await player.requestFullscreen();
+    } catch {
+      player.classList.add('expanded');
+    }
+  }
+  syncFullscreen();
+}
+
+play.addEventListener('click', togglePlayback);
+fullscreen.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && player.classList.contains('expanded')) {
+    player.classList.remove('expanded');
+    syncFullscreen();
+  }
+});
+
+new ResizeObserver(() => {
+  ({ width, height } = canvas.getBoundingClientRect());
+  pixelRatio = Math.min(devicePixelRatio, 2);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  render();
+}).observe(canvas);
+render();
+</script>
+</body>
+</html>
