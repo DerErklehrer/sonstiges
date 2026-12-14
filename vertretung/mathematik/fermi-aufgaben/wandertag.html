@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trinkwasser beim Wandertag | Fermi-Aufgaben</title>
+  <link rel="stylesheet" href="../../stunden.css">
+  <link rel="stylesheet" href="fermi.css">
+  <script src="fermi.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><a class="overview-link" href="./#arbeitszeit"><span aria-hidden="true">←</span>Fermi-Aufgaben</a></div></header>
+<main class="wrap">
+  <div class="heading">
+    <p class="meta">Vertiefung · Fermi-Aufgaben</p>
+    <h1>Trinkwasser beim Wandertag</h1>
+  </div>
+  <div class="fermi-task">
+    <section aria-label="Aufgabe">
+      <p class="lead">Wie viele Liter Wasser werden beim Wandertag insgesamt aus Trinkflaschen getrunken?</p>
+      <p>Stell dir vor, die ganze Schule ist unterwegs. Schätze nur Wasser, das aus Flaschen getrunken wird. Nachgefülltes Wasser zählt mit.</p>
+    </section>
+    <section aria-labelledby="heftauftrag">
+      <h2 id="heftauftrag">Heftauftrag</h2>
+      <ol>
+        <li>Schätze, wie viele Personen teilnehmen. Nutze dafür die Schätzung zur Schulgröße und überlege, wer sonst mitgeht.</li>
+<li>Schätze eine typische Flaschengröße. Überlege, wie viele volle Flaschen eine Person über den Tag verteilt ungefähr austrinkt. Teilfüllungen zählen anteilig.</li>
+<li>Rechne auf alle Teilnehmenden hoch. Prüfe, wie sich die Menge bei einer kürzeren oder längeren Wanderung ändern könnte.</li>
+      </ol>
+      <p>Notiere eure Annahmen mit kurzer Begründung und gib das Ergebnis mit passender Einheit an.</p>
+    </section>
+    <section aria-labelledby="hilfen">
+      <h2 id="hilfen">Eingabemaske, Tipps und Beispiel</h2>
+      <details><summary>Interaktive Eingabemaske öffnen</summary><div>
+        <p>Trage eure Schätzwerte ein. Ändere anschließend eine Annahme und vergleiche die Ergebnisse.</p>
+        <form data-estimate="wandertag">
+          <div class="estimate-fields">
+            <label>Teilnehmende insgesamt<input type="number" name="people" min="1" max="10000" step="1" required></label>
+<label>Liter je voller Flasche<input type="number" name="litres" min="0.1" max="5" step="0.01" required></label>
+<label>Ausgetrunkene Füllungen je Person im Schnitt<input type="number" name="fills" min="0" max="20" step="0.1" required></label>
+          </div>
+          <button type="submit">Schätzung berechnen</button>
+          <output aria-live="polite"></output>
+        </form>
+        <noscript><p>Für die Berechnung im Browser muss JavaScript aktiviert sein. Der Heftauftrag und die Beispielrechnung lassen sich direkt öffnen.</p></noscript></div></details>
+      <details><summary>Tipp 1 · Einen Anhaltspunkt finden</summary><div><p>Vergleiche zwei oder drei Flaschengrößen, die du kennst. Denke auch an Flaschen, die unterwegs nur zur Hälfte leer getrunken werden.</p></div></details>
+      <details><summary>Tipp 2 · Einen Rechenweg finden</summary><div><p>Multipliziere die Zahl der Teilnehmenden mit der typischen Flaschengröße und mit der durchschnittlichen Anzahl ausgetrunkener Flaschenfüllungen.</p></div></details>
+      <details><summary>Beispielrechnung zeigen</summary><div><p>Wir schätzen 400 teilnehmende Lernende und 20 Begleitpersonen, also 420 Personen. Bei einer Flaschengröße von 0,75 l und durchschnittlich 1,5 ausgetrunkenen Füllungen sind es 0,75 l · 1,5 = 1,125 l pro Person. Insgesamt ergibt das 420 · 1,125 l = <strong>472,5 l</strong>, also rund 470 l. Zwischen 1 und 2 ausgetrunkenen Füllungen pro Person läge die Menge bei ungefähr 315 bis 630 l.</p></div></details>
+    </section>
+    <nav class="overview-nav" aria-label="Weitere Aufgaben">
+      <a href="./#arbeitszeit">Zur Aufgabenauswahl</a>
+      <a href="./#vergleich">Zur Auswertung →</a>
+    </nav>
+  </div>
+</main>
+</body>
+</html>

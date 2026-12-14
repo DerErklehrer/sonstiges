@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wege im Schulhaus | Fermi-Aufgaben</title>
+  <link rel="stylesheet" href="../../stunden.css">
+  <link rel="stylesheet" href="fermi.css">
+  <script src="fermi.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><a class="overview-link" href="./#arbeitszeit"><span aria-hidden="true">←</span>Fermi-Aufgaben</a></div></header>
+<main class="wrap">
+  <div class="heading">
+    <p class="meta">Vertiefung · Fermi-Aufgaben</p>
+    <h1>Wege im Schulhaus</h1>
+  </div>
+  <div class="fermi-task">
+    <section aria-label="Aufgabe">
+      <p class="lead">Wie viele Kilometer legt eure Klasse an einem Schultag zusammen im Schulhaus zurück?</p>
+      <p>Zählt nur Strecken im Gebäude. Denkt an den Weg vom Eingang, Raumwechsel, Pausen und den Heimweg bis zum Ausgang.</p>
+    </section>
+    <section aria-labelledby="heftauftrag">
+      <h2 id="heftauftrag">Heftauftrag</h2>
+      <ol>
+        <li>Notiere typische Wege für eine Person. Begründe, wie oft sie ungefähr vorkommen und wie lang sie sind.</li>
+<li>Schätze daraus eine Strecke pro Person und rechne sie auf die ganze Klasse hoch. Gib das Ergebnis in Kilometern an.</li>
+<li>Schätze mit einem etwas kürzeren und einem etwas längeren durchschnittlichen Weg. Vergleiche die entstehende Spanne.</li>
+      </ol>
+      <p>Notiere eure Annahmen mit kurzer Begründung und gib das Ergebnis mit passender Einheit an.</p>
+    </section>
+    <section aria-labelledby="hilfen">
+      <h2 id="hilfen">Eingabemaske, Tipps und Beispiel</h2>
+      <details><summary>Interaktive Eingabemaske öffnen</summary><div>
+        <p>Trage eure Schätzwerte ein. Ändere anschließend eine Annahme und vergleiche die Ergebnisse.</p>
+        <form data-estimate="schulwege">
+          <div class="estimate-fields">
+            <label>Personen in der Klasse<input type="number" name="people" min="1" max="100" step="1" required></label>
+<label>Wege je Person im Schnitt<input type="number" name="walks" min="1" max="100" step="0.1" required></label>
+<label>Meter je Weg im Schnitt<input type="number" name="metres" min="1" max="1000" step="0.1" required></label>
+          </div>
+          <button type="submit">Schätzung berechnen</button>
+          <output aria-live="polite"></output>
+        </form>
+        <noscript><p>Für die Berechnung im Browser muss JavaScript aktiviert sein. Der Heftauftrag und die Beispielrechnung lassen sich direkt öffnen.</p></noscript></div></details>
+      <details><summary>Tipp 1 · Einen Anhaltspunkt finden</summary><div><p>Schätze einen bekannten Flur in Schritten oder mit einer bekannten Länge. Nutze ihn zum Vergleich mit anderen Strecken.</p></div></details>
+      <details><summary>Tipp 2 · Einen Rechenweg finden</summary><div><p>Du kannst mit einer durchschnittlichen Weglänge rechnen oder kurze und lange Wege zuerst getrennt zusammenzählen.</p></div></details>
+      <details><summary>Beispielrechnung zeigen</summary><div><p>Wir rechnen mit 26 Personen, 8 Wegen pro Person und durchschnittlich 60 m pro Weg. Eine Person geht ungefähr 8 · 60 m = 480 m. Für die Klasse sind es 26 · 480 m = 12.480 m = <strong>12,48 km</strong>, also etwa 12,5 km. Wenn ein Weg im Mittel 50 bis 70 m lang ist, ergeben sich 10,4 bis 14,56 km, gerundet etwa 10 bis 15 km.</p></div></details>
+    </section>
+    <nav class="overview-nav" aria-label="Weitere Aufgaben">
+      <a href="./#arbeitszeit">Zur Aufgabenauswahl</a>
+      <a href="wandertag.html">Weiter zum Wandertag →</a>
+    </nav>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schülerinnen an unserer Schule | Fermi-Aufgaben</title>
+  <link rel="stylesheet" href="../../stunden.css">
+  <link rel="stylesheet" href="fermi.css">
+  <script src="fermi.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><a class="overview-link" href="./#arbeitszeit"><span aria-hidden="true">←</span>Fermi-Aufgaben</a></div></header>
+<main class="wrap">
+  <div class="heading">
+    <p class="meta">Gemeinsame Aufgabe · Fermi-Aufgaben</p>
+    <h1>Schülerinnen an unserer Schule</h1>
+  </div>
+  <div class="fermi-task">
+    <section aria-label="Aufgabe">
+      <p class="lead">Wie viele Schülerinnen besuchen ungefähr unsere Schule?</p>
+      <p>Schätze die Zahl der eingeschriebenen Schülerinnen. Arbeite zunächst mit der Zahl aller Lernenden. An einer reinen Mädchenschule beträgt der Anteil der Schülerinnen 100 %.</p>
+    </section>
+    <section aria-labelledby="heftauftrag">
+      <h2 id="heftauftrag">Heftauftrag</h2>
+      <ol>
+        <li>Überlege, wie viele Klassen es pro Jahrgang gibt. Schätze daraus die Zahl der Klassen an der ganzen Schule.</li>
+<li>Schätze, wie viele Lernende im Durchschnitt in einer Klasse sind. Begründe das mit einer Beobachtung, etwa mit den Größen mehrerer bekannter Klassen.</li>
+<li>Rechne auf die gesamte Schule hoch und berücksichtige den Anteil der Schülerinnen. Ändere einen unsicheren Schätzwert und gib eine plausible Spanne an.</li>
+      </ol>
+      <p>Notiere eure Annahmen mit kurzer Begründung und gib das Ergebnis mit passender Einheit an.</p>
+    </section>
+    <section aria-labelledby="hilfen">
+      <h2 id="hilfen">Eingabemaske, Tipps und Beispiel</h2>
+      <details><summary>Interaktive Eingabemaske öffnen</summary><div>
+        <p>Trage eure Schätzwerte ein. Ändere anschließend eine Annahme und vergleiche die Ergebnisse.</p>
+        <form data-estimate="schuelerzahl">
+          <div class="estimate-fields">
+            <label>Geschätzte Klassen insgesamt<input type="number" name="classes" min="1" max="1000" step="1" required></label>
+<label>Lernende je Klasse im Schnitt<input type="number" name="size" min="1" max="100" step="0.1" required></label>
+          </div>
+          <button type="submit">Gesamtzahl berechnen und übernehmen</button>
+          <output aria-live="polite"></output>
+        </form>
+        <div class="scenario" data-scenario>
+          <h3>Szenarien zur Schulgröße vergleichen</h3>
+          <p>Wähle die Gesamtzahl aller Lernenden zwischen 10 und 10.000. Die Zahl im Eingabefeld und der Schieberegler sind gekoppelt. Stelle zusätzlich den geschätzten Anteil der Schülerinnen ein.</p>
+          <label class="range-label" for="school-range">Alle Lernenden · Schieberegler</label>
+          <input id="school-range" type="range" min="10" max="10000" step="1" value="10" aria-describedby="range-description">
+          <div class="range-ends" id="range-description"><span>10</span><span>10.000</span></div>
+          <div class="estimate-fields">
+            <label>Alle Lernenden · genaue Eingabe
+              <input id="school-number" type="number" min="10" max="10000" step="1" value="10" required>
+            </label>
+            <label>Geschätzter Anteil der Schülerinnen (%)
+              <input id="school-share" type="number" min="0" max="100" step="1" required>
+            </label>
+          </div>
+          <output id="scenario-result" for="school-range school-number school-share" aria-live="polite"></output>
+        </div>
+        <noscript><p>Für die Berechnung im Browser muss JavaScript aktiviert sein. Der Heftauftrag und die Beispielrechnung lassen sich direkt öffnen.</p></noscript></div></details>
+      <details><summary>Tipp 1 · Einen Anhaltspunkt finden</summary><div><p>Wenn du nur einen Jahrgang gut kennst, schätze die anderen davon ausgehend. Haben manche Jahrgänge vermutlich mehr Parallelklassen als andere?</p></div></details>
+      <details><summary>Tipp 2 · Einen Rechenweg finden</summary><div><p>Multipliziere die geschätzte Anzahl aller Klassen mit der durchschnittlichen Klassengröße. Bei einem geschätzten Anteil von 60 % multiplizierst du die Gesamtzahl mit 0,60.</p></div></details>
+      <details><summary>Beispielrechnung zeigen</summary><div><p>Wir rechnen beispielhaft mit 6 Jahrgängen und im Schnitt 3 Klassen pro Jahrgang. Das sind 18 Klassen. Bei durchschnittlich 25 Lernenden sind das 18 · 25 = <strong>450 Lernende</strong>. In einer reinen Mädchenschule sind es damit etwa 450 Schülerinnen. Bei 23 bis 27 Lernenden pro Klasse läge die Schätzung bei 414 bis 486, gerundet also bei ungefähr 410 bis 490 Schülerinnen. Die tatsächliche Zahl ließe sich anschließend mit der Schulstatistik prüfen.</p></div></details>
+    </section>
+    <nav class="overview-nav" aria-label="Weitere Aufgaben">
+      <a href="./#arbeitszeit">Zur Aufgabenauswahl</a>
+      <a href="schulwege.html">Weiter zu den Wegen im Schulhaus →</a>
+    </nav>
+  </div>
+</main>
+</body>
+</html>
