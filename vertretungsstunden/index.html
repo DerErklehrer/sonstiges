@@ -5,65 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vertretungsstunden | Ruhig in den Tag starten</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#203841;background:#f7f3ed;line-height:1.55;--accent:#941c4b;--border:#dfd3c7}
-*{box-sizing:border-box}
-body{margin:0}
-main,header .wrap{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
-header{background:#203841;color:#fffaf0;border-bottom:5px solid #eea64c}
-header .wrap{padding:.65rem 0;font-weight:700}
-header .overview-link{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .8rem;border:1px solid #fffaf0;border-radius:8px;color:#fffaf0;text-decoration:none}
-header .overview-link:hover,header .overview-link:focus-visible{background:#fffaf0;color:#203841;outline-color:#eea64c}
-main{padding:clamp(1.7rem,5vw,3.8rem) 0 3rem}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(2rem,6.6vw,4.35rem);letter-spacing:-.05em;line-height:1.05;margin:.36rem 0 .76rem;max-width:22ch}
-h2{font-size:clamp(1.35rem,3.3vw,2rem);line-height:1.2;letter-spacing:-.025em}
-h3{font-size:1.22rem}
-.meta,.time{color:var(--accent);font-weight:750;font-size:.95rem}
-p{max-width:72ch}
-.summary{font-size:1.1rem}
-section{margin-top:2rem}
-.section-heading{display:flex;align-items:baseline;gap:.45rem 1rem;flex-wrap:wrap;margin-bottom:.6rem}
-.player{background:#f7f3ed;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:1rem}
-iframe{display:block;width:100%;height:clamp(550px,62vw,680px);border:0}
-iframe.player-fullscreen-fallback{position:fixed;inset:0;width:100%;height:100%;z-index:10}
-a{color:var(--accent);font-weight:700;text-underline-offset:.2em}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.links{display:flex;flex-wrap:wrap;gap:.35rem 1.15rem;margin-top:.7rem}
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.85rem}
-.choices article{background:#fffaf3;border:1px solid var(--border);border-radius:14px;padding:1rem 1.15rem}
-.choices p{margin-top:.35rem}
-#wahlzeit{scroll-margin-top:1rem}
-@media(max-width:700px){.choices{grid-template-columns:1fr}}
+:root {
+  font: 1rem/1.55 system-ui, sans-serif;
+  color: #233740;
+  background: #f7f6f2;
+  --ink: #233740;
+  --muted: #4e5e62;
+  --rule: #cecfc8;
+  --accent: #941c4b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #fff; border-bottom: 1px solid var(--rule); }
+.wrap { width: min(1120px, calc(100% - 2 * clamp(1rem, 5vw, 4rem))); margin-inline: auto; }
+header .wrap { display: flex; align-items: center; min-height: 3.5rem; }
+a { color: var(--accent); text-underline-offset: .21em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.overview-link { font-weight: 650; color: var(--ink); }
+.overview-link span { margin-right: .4rem; color: var(--accent); }
+main { padding-block: clamp(1.7rem, 3vw, 2.65rem) 4rem; }
+h1, h2, h3, p { margin: 0; }
+.heading { border-left: .3rem solid var(--accent); padding-inline-start: clamp(.85rem, 2.4vw, 1.5rem); margin-bottom: clamp(1.5rem, 2.5vw, 2.15rem); }
+.meta { color: var(--muted); font-weight: 620; font-size: .94rem; }
+h1 { margin-top: .15rem; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.042em; line-height: 1.08; }
+.lesson { display: grid; grid-template-columns: minmax(0, 1fr) clamp(12rem, 23vw, 15.5rem); gap: clamp(1.6rem, 4vw, 3.5rem); align-items: start; }
+.lesson > div { min-width: 0; }
+h2 { font-size: clamp(1.3rem, 2.5vw, 1.85rem); line-height: 1.22; letter-spacing: -.026em; }
+h3 { font-size: 1.05rem; line-height: 1.28; }
+section + section { border-top: 1px solid var(--rule); padding-top: 1.5rem; margin-top: 1.85rem; }
+section { scroll-margin-top: 1rem; }
+section > p { max-width: 68ch; margin-top: .5rem; }
+.section-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; column-gap: 1rem; }
+.section-heading a { font-size: .9rem; font-weight: 650; padding-block: .35rem; }
+.player { margin-top: 1rem; border: 1px solid var(--rule); background: #f7f3ed; }
+iframe { display: block; width: 100%; height: clamp(565px, 42vw, 600px); border: 0; }
+iframe.player-fullscreen-fallback { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 10; }
+.agenda { grid-column: 2; grid-row: 1; border-top: .2rem solid var(--ink); }
+.agenda h2 { font-size: 1.04rem; letter-spacing: 0; margin: .85rem 0 .45rem; }
+.agenda-unit { font-weight: 450; color: var(--muted); font-size: .82em; }
+.agenda ul { list-style: none; padding: 0; margin: 0; }
+.agenda li { border-top: 1px solid var(--rule); }
+.agenda li:last-child { border-bottom: 1px solid var(--rule); }
+.agenda li a {
+  display: grid;
+  grid-template-columns: 3.55rem 1fr;
+  gap: .35rem;
+  padding: .62rem 0;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .92rem;
+  font-weight: 630;
+}
+.agenda li a:hover { color: var(--accent); text-decoration: underline; }
+.time { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.choices { margin-top: .9rem; }
+.choices article { display: grid; grid-template-columns: minmax(5.5rem, .24fr) 1fr; gap: .35rem 1rem; border-block-start: 1px solid var(--rule); padding-block: .75rem; }
+.choices article:last-child { border-bottom: 1px solid var(--rule); }
+@media (max-width: 850px) {
+  .lesson { grid-template-columns: 1fr; }
+  .agenda { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 550px) {
+  iframe { height: 585px; }
+  .choices article { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="overview-link" href="../vertretung/">Alle Vertretungsstunden</a></div></header>
-<main>
-<p class="meta">Vertretung erste Stunde · 42 Minuten</p>
-<h1>Ruhig in den Tag starten</h1>
-<p class="summary">Bleib am Platz. Nach der Bewegung kannst du leise lesen, zeichnen oder schreiben. Halte dafür Papier und einen Stift bereit.</p>
-
-<section aria-labelledby="bewegung">
-  <div class="section-heading"><span class="time">Minute 0–8</span><h2 id="bewegung">Bewegung am Platz</h2></div>
-  <p>Nimm dir kurz Zeit, am Platz anzukommen. Die stumme Animation zeigt alle Übungen und läuft 5 Minuten. Setz dich danach leise hin.</p>
-  <div class="player"><iframe src="../?v=zeitleiste" title="Fünf Minuten Bewegung am Platz" allow="fullscreen" allowfullscreen></iframe></div>
-  <p class="links"><a href="../?v=zeitleiste">Animation einzeln öffnen</a><a href="#wahlzeit">Zur stillen Wahlzeit</a></p>
-</section>
-
-<section id="wahlzeit" aria-labelledby="wahl">
-  <div class="section-heading"><span class="time">Minute 8–39</span><h2 id="wahl">Stille Wahlzeit</h2></div>
-  <p>Wähle eine Beschäftigung. Wenn du fertig bist, kannst du zu einer anderen wechseln. Deine Zeichnung oder dein Text bleibt bei dir.</p>
-  <div class="choices">
-    <article><h3>Lesen</h3><p>Lies in einem Buch, das du dabeihast.</p></article>
-    <article><h3>Zeichnen</h3><p>Zeichne einen Gegenstand von deinem Tisch. Stell dir vor, er wäre so groß wie ein Haus. Zeichne, wie Menschen ihn nutzen könnten.</p></article>
-    <article><h3>Schreiben</h3><p>Beginne mit „Heute Morgen war etwas anders als sonst.“ Schreib die Szene weiter. Du kannst sie erfinden.</p></article>
+<header><div class="wrap"><a class="overview-link" href="../vertretung/"><span aria-hidden="true">←</span>Alle Vertretungsstunden</a></div></header>
+<main class="wrap">
+  <div class="heading">
+    <p class="meta">Vertretung erste Stunde · 42 Minuten</p>
+    <h1>Ruhig in den Tag starten</h1>
   </div>
-</section>
 
-<section aria-labelledby="abschluss">
-  <div class="section-heading"><span class="time">Minute 39–42</span><h2 id="abschluss">Abschluss</h2></div>
-  <p>Beende deinen Satz oder deine Zeichnung. Räume leise auf und leg bereit, was du für die nächste Stunde brauchst.</p>
-</section>
+  <div class="lesson">
+    <nav class="agenda" aria-labelledby="ablauf">
+      <h2 id="ablauf">Stundenablauf <span class="agenda-unit">(Min.)</span></h2>
+      <ul>
+        <li><a href="#bewegung"><span class="time">0–8</span><span>Bewegung am Platz</span></a></li>
+        <li><a href="#wahlzeit"><span class="time">8–39</span><span>Stille Wahlzeit</span></a></li>
+        <li><a href="#abschluss"><span class="time">39–42</span><span>Abschluss</span></a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <section id="bewegung" aria-labelledby="bewegung-titel">
+        <div class="section-heading">
+          <h2 id="bewegung-titel">Bewegung am Platz</h2>
+          <a href="../?v=zeitleiste">Animation einzeln öffnen</a>
+        </div>
+        <p>Nimm dir kurz Zeit, am Platz anzukommen. Die stumme Animation zeigt alle Übungen und läuft 5 Minuten. Setz dich danach leise hin.</p>
+        <div class="player"><iframe src="../?v=zeitleiste" title="Fünf Minuten Bewegung am Platz" allow="fullscreen" allowfullscreen></iframe></div>
+      </section>
+
+      <section id="wahlzeit" aria-labelledby="wahl">
+        <h2 id="wahl">Stille Wahlzeit</h2>
+        <p>Wähle eine Beschäftigung. Wenn du fertig bist, kannst du zu einer anderen wechseln. Deine Zeichnung oder dein Text bleibt bei dir. Halte Papier und einen Stift bereit.</p>
+        <div class="choices">
+          <article><h3>Lesen</h3><p>Lies in einem Buch, das du dabeihast.</p></article>
+          <article><h3>Zeichnen</h3><p>Zeichne einen Gegenstand von deinem Tisch. Stell dir vor, er wäre so groß wie ein Haus. Zeichne, wie Menschen ihn nutzen könnten.</p></article>
+          <article><h3>Schreiben</h3><p>Beginne mit „Heute Morgen war etwas anders als sonst.“ Schreib die Szene weiter. Du kannst sie erfinden.</p></article>
+        </div>
+      </section>
+
+      <section id="abschluss" aria-labelledby="abschluss-titel">
+        <h2 id="abschluss-titel">Abschluss</h2>
+        <p>Beende deinen Satz oder deine Zeichnung. Räume leise auf und leg bereit, was du für die nächste Stunde brauchst.</p>
+      </section>
+    </div>
+  </div>
 </main>
 </body>
 </html>
