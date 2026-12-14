@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etwas aktiver in den Tag starten</title>
+<style>
+:root {
+  font-family: system-ui, sans-serif;
+  color: #233740;
+  background: #f7f3ed;
+  --ink: #203841;
+  --paper: #fffcf6;
+  --accent: #a62253;
+  --gold: #f5ac51;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; }
+.player { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; background: #f7f3ed; }
+.player.expanded { position: fixed; inset: 0; z-index: 1; overflow: auto; }
+header, footer { padding-inline: clamp(20px, 5vw, 76px); }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 20px; }
+h1 { margin: 0; font-size: clamp(1.05rem, 2vw, 1.65rem); letter-spacing: -.025em; }
+#round { font-size: clamp(.85rem, 1.45vw, 1.18rem); font-weight: 650; color: #6f2445; }
+.stage { display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); margin-inline: clamp(20px, 5vw, 76px); overflow: hidden; border-radius: 24px; min-height: 390px; }
+.prompt { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; justify-content: center; padding: clamp(23px, 4vw, 62px); gap: 1.1rem; }
+#instruction { margin: 0; font-size: clamp(2.15rem, 5.2vw, 5.5rem); line-height: 1.08; letter-spacing: -.045em; overflow-wrap: anywhere; }
+#detail { margin: 0; max-width: 24ch; font-size: clamp(1.2rem, 2.35vw, 2.2rem); line-height: 1.26; color: #ffca83; font-weight: 550; }
+.figure { position: relative; min-height: 200px; background: #fffaf0; display: grid; place-items: center; }
+canvas { display: block; position: absolute; width: 100%; height: 100%; inset: 0; }
+footer { display: grid; gap: 12px; padding-block: 16px 21px; }
+.progress { width: 100%; height: 7px; background: #e4d8d0; border-radius: 20px; overflow: hidden; }
+#bar { width: 100%; transform: scaleX(0); transform-origin: left center; height: 100%; background: var(--accent); }
+.controls { display: flex; gap: 10px; align-items: center; }
+button { min-height: 45px; font: inherit; font-weight: 700; border: 1px solid #c9b9ae; border-radius: 12px; color: var(--ink); background: var(--paper); cursor: pointer; padding: 8px 14px; white-space: nowrap; }
+button:hover { background: #efe7db; }
+button:focus-visible { outline: 3px solid #a62253; outline-offset: 3px; }
+#play { background: var(--accent); border-color: var(--accent); color: white; }
+#play:hover { background: #8b1944; }
+#clock { margin-left: auto; font-size: clamp(.85rem, 1.55vw, 1.15rem); font-weight: 660; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 700px) {
+  header, footer { padding-block: 10px; }
+  .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(205px, 1fr); min-height: 0; border-radius: 16px; }
+  .prompt { gap: .55rem; min-height: 153px; }
+  .figure { min-height: 205px; }
+}
+@media (max-width: 410px) {
+  header, footer { padding-inline: 12px; }
+  .stage { margin-inline: 12px; }
+  button { padding-inline: 9px; font-size: .9rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  header, footer { padding-block: 7px; }
+  footer { gap: 5px; }
+  .stage, .figure { min-height: 0; }
+  #instruction { font-size: clamp(1.6rem, 6.7vh, 3.4rem); }
+  #detail { font-size: clamp(1rem, 4.5vh, 2rem); }
+}
+</style>
+</head>
+<body>
+<main class="player" id="player">
+  <header>
+    <h1>Etwas aktiver in den Tag starten</h1>
+    <div id="round"></div>
+  </header>
+  <section class="stage" aria-label="Mitmachanimation">
+    <div class="prompt" aria-live="polite" aria-atomic="true">
+      <h2 id="instruction">Mach an deinem Platz mit.</h2>
+      <p id="detail">Bleib an deinem Platz. Mach kleine Schritte und setz die Füße leise auf.</p>
+    </div>
+    <div class="figure"><canvas id="figure" aria-hidden="true"></canvas></div>
+  </section>
+  <footer>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <div class="controls">
+      <button id="play" type="button">Start</button>
+      <button id="fullscreen" type="button" aria-pressed="false">Vollbild</button>
+      <span id="clock" aria-label="Abspielzeit">0:00 / 15:00</span>
+    </div>
+  </footer>
+</main>
+<script>
+'use strict';
+
+const warmup = [
+  { id: 'march', title: 'Geh locker auf der Stelle.', detail: 'Lass die Arme mitschwingen.', duration: 60, period: 1.5 },
+  { id: 'tap', title: 'Tippe mit den Zehen nach vorn.', detail: 'Wechsle nach jedem Tippen das Bein.', duration: 60, period: 2.5 },
+  { id: 'side', title: 'Tippe mit dem Fuß zur Seite.', detail: 'Je ein kleiner Tipp nach rechts und links.', duration: 60, period: 2.5 }
+];
+const workout = [
+  { id: 'march', title: 'Geh zügig auf der Stelle.', detail: 'Setz die Füße leise auf.', duration: 30, period: 1 },
+  { id: 'squat', title: 'Beug die Knie ein wenig.', detail: 'Schieb die Hüfte nach hinten und richte dich wieder auf.', duration: 30, period: 3 },
+  { id: 'cross', title: 'Führ die Hand zum Gegenknie.', detail: 'Hebe das Knie und wechsle dann die Seite.', duration: 30, period: 2 },
+  { id: 'side', title: 'Tippe seitlich auf und zurück.', detail: 'Wechsle zügig die Seite.', duration: 30, period: 1.5 },
+  { id: 'toes', title: 'Hebe und senke beide Fersen.', detail: 'Die Zehen bleiben am Boden.', duration: 30, period: 3 },
+  { id: 'march', title: 'Geh wieder locker auf der Stelle.', duration: 30, period: 1.5 }
+];
+const cooldown = [
+  { id: 'march', title: 'Geh langsam weiter.', detail: 'Mach die Schritte immer kleiner.', duration: 30, period: 2.5 },
+  { id: 'reach', title: 'Streck dich nach oben.', detail: 'Heb die Arme und senk sie langsam wieder.', duration: 45, period: 5 },
+  { id: 'bend', title: 'Neig dich sanft zur Seite.', detail: 'Ein Arm geht nach oben. Wechsle dann die Seite.', duration: 75, period: 5 },
+  { id: 'rest', title: 'Steh aufrecht und lass die Arme sinken.', detail: 'Lass die Schultern locker und atme ruhig weiter.', duration: 30, period: 5 }
+];
+let duration = 0;
+const sequence = [
+  [warmup, 'Aufwärmen'],
+  [workout, 'Aktive Runde 1 von 3'],
+  [workout, 'Aktive Runde 2 von 3'],
+  [workout, 'Aktive Runde 3 von 3'],
+  [cooldown, 'Ausklang']
+].flatMap(([exercises, label]) => exercises.map(exercise => {
+  const cue = { ...exercise, start: duration, label };
+  duration += exercise.duration;
+  return cue;
+}));
+
+const player = document.querySelector('#player');
+const play = document.querySelector('#play');
+const fullscreen = document.querySelector('#fullscreen');
+const instruction = document.querySelector('#instruction');
+const detail = document.querySelector('#detail');
+const round = document.querySelector('#round');
+const clock = document.querySelector('#clock');
+const bar = document.querySelector('#bar');
+const canvas = document.querySelector('#figure');
+const ctx = canvas.getContext('2d');
+
+let position = 0;
+let started = false;
+let startTime = null;
+let frame = null;
+let lastCue = '';
+let lastSecond = -1;
+let width = 0;
+let height = 0;
+let pixelRatio = 1;
+
+const ink = '#203841';
+const muted = '#49717a';
+const magenta = '#a62253';
+const orange = '#e79035';
+
+function line(points, color, weight) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = weight;
+  ctx.stroke();
+}
+
+function oval(x, y, rx, ry, color) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function torso(x, y, w, h, color) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(w * .37, 24));
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function shoe(heel, dx, dy, color) {
+  const toe = [heel[0] + dx, heel[1] + dy];
+  line([heel, toe], color, 13);
+  oval(toe[0], toe[1], 6.5, 6.5, color);
+}
+
+function platform() {
+  oval(0, 153, 117, 10, '#f2e5d6');
+  line([[-150, 150], [150, 150]], '#dfcdb9', 2);
+}
+
+function frontFigure(action, move, side, localTime) {
+  const march = action === 'march';
+  const cross = action === 'cross';
+  const step = action === 'side';
+  const toes = action === 'toes';
+  const reach = action === 'reach';
+  const bend = action === 'bend';
+  const armLift = reach || bend;
+  const chosenLeg = march || cross || step;
+  const rise = toes ? move * 12 : 0;
+  const shift = chosenLeg ? side * move * (step ? 9 : -5) : 0;
+  const sway = bend ? -side * move * 23 : 0;
+  const release = action === 'rest' ? Math.min(localTime / 3, 1) : 1;
+  platform();
+
+  for (const sign of [-1, 1]) {
+    const active = sign === side && chosenLeg;
+    const kneeLift = active ? move * (cross ? 45 : march ? 31 : 0) : 0;
+    const footLift = active ? move * (cross ? 32 : march ? 22 : 0) : 0;
+    const tap = active && step ? move * 45 : 0;
+    const tapLift = active && step ? Math.sin(Math.PI * move) * 9 : 0;
+    const heel = toes ? move * 15 : 0;
+    const shoeSpan = Math.sqrt(18 ** 2 - heel ** 2);
+    const ankle = [sign * (31 + tap + 18 - shoeSpan), 138 - heel - footLift - tapLift];
+    const color = active || toes ? magenta : muted;
+    line([[sign * 20 + shift, 30 - rise], [sign * (29 + tap * .47) + shift, 87 - rise - kneeLift], ankle], color, 19);
+    shoe(ankle, sign * shoeSpan, heel + 2, color);
+  }
+
+  drawTorso(sway, shift, rise);
+  for (const sign of [-1, 1]) {
+    const raised = armLift && (reach || sign === side);
+    const across = cross && sign === -side;
+    const swing = march ? -sign * side * move * 15 : 0;
+    const high = raised ? move : 0;
+    const goAcross = across ? move : 0;
+    const shoulderDrop = action === 'rest' ? 5 * release : 0;
+    const shoulder = [sign * 28 + sway + shift, -49 - rise + shoulderDrop];
+    const elbow = [sign * (43 - 16 * goAcross) + sway * .8 + shift, -4 - rise - 82 * high + swing * .4 + 30 * goAcross];
+    const hand = [
+      sign * (47 - 67 * goAcross + 13 * high) + sway * (raised ? 1.65 : .7) + shift,
+      32 - rise - 173 * high + swing + 9 * goAcross + (action === 'rest' ? 4 * release : 0)
+    ];
+    const color = raised || across || march ? magenta : ink;
+    line([shoulder, elbow, hand], color, 14);
+    oval(hand[0], hand[1], 7.5, 8, color);
+  }
+}
+
+function drawTorso(sway, shift, rise) {
+  ctx.save();
+  ctx.translate(shift, 26 - rise);
+  ctx.rotate(Math.atan2(sway, 76));
+  torso(-31, -88, 62, 101, ink);
+  line([[0, -93], [0, -79]], ink, 15);
+  oval(0, -119, 23, 26, ink);
+  ctx.restore();
+}
+
+function profileFigure(action, move, side) {
+  const squat = action === 'squat';
+  const dip = squat ? 32 * move : 0;
+  const hipsX = squat ? -28 * move : 0;
+  platform();
+
+  for (const sign of [-1, 1]) {
+    const active = !squat && sign === side;
+    const forward = active ? 71 * move : 0;
+    const lift = active ? Math.sin(Math.PI * move) * 17 : 0;
+    const x = sign * 11;
+    const ankle = [x + forward, 137 - lift - (active ? 9 * move : 0)];
+    const shoeDown = active ? 9 * move : 0;
+    const color = active || squat ? magenta : muted;
+    line([[x + hipsX, 28 + dip], [x + forward * .51 + (squat ? 26 * move : 0), 86 + dip * .42 - lift], ankle], color, 18);
+    shoe(ankle, 22, 3 + shoeDown, color);
+  }
+
+  ctx.save();
+  ctx.translate(hipsX, 31 + dip);
+  ctx.rotate(squat ? .25 * move : 0);
+  torso(-23, -96, 53, 105, ink);
+  line([[4, -102], [4, -87]], ink, 15);
+  oval(11, -127, 23, 26, ink);
+  ctx.restore();
+  const shoulder = [hipsX + 6 + 16 * move * Number(squat), -53 + dip];
+  const hand = squat ? [14 + 63 * move, 31 - 72 * move + dip] : [15, 30];
+  const elbow = [(shoulder[0] + hand[0]) / 2 + 5, (shoulder[1] + hand[1]) / 2 + 8];
+  line([shoulder, elbow, hand], squat ? magenta : ink, 15);
+  oval(hand[0], hand[1], 7.5, 8, squat ? magenta : ink);
+}
+
+function draw(exercise, localTime) {
+  if (!width || !height) return;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.translate(width * .5, height * .49);
+  const scale = Math.min(width / 348, height / 350);
+  ctx.scale(scale, scale);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  oval(0, 0, 149, 149, '#faebd9');
+
+  const action = exercise?.id ?? 'rest';
+  const cycles = localTime / (exercise?.period ?? 1);
+  const index = Math.floor(cycles);
+  const phase = cycles - index;
+  const coolMarch = exercise?.label === 'Ausklang' && action === 'march';
+  const move = Math.sin(Math.PI * phase) ** 2 * (coolMarch ? 1 - .7 * localTime / exercise.duration : 1);
+  const side = index % 2 === 0 ? -1 : 1;
+  if (action === 'squat' || action === 'tap') {
+    profileFigure(action, move, side);
+  } else {
+    frontFigure(action, move, side, localTime);
+  }
+  ctx.restore();
+}
+
+function format(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function render() {
+  const ended = position >= duration;
+  const active = started && !ended;
+  const exercise = active ? sequence.findLast(cue => cue.start <= position) : null;
+  const cueKey = exercise ? String(exercise.start) : ended ? 'end' : 'intro';
+  if (cueKey !== lastCue) {
+    instruction.textContent = exercise ? exercise.title : ended ? 'Setz dich leise hin.' : 'Mach an deinem Platz mit.';
+    detail.textContent = exercise ? exercise.detail || '' : ended ? 'Wähle jetzt Lesen, Zeichnen oder Schreiben.' : 'Bleib an deinem Platz. Mach kleine Schritte und setz die Füße leise auf.';
+    detail.hidden = !detail.textContent;
+    round.textContent = exercise?.label ?? (ended ? 'Fertig' : '');
+    lastCue = cueKey;
+  }
+  const wholeSecond = Math.floor(position);
+  if (wholeSecond !== lastSecond) {
+    clock.textContent = format(wholeSecond) + ' / ' + format(duration);
+    lastSecond = wholeSecond;
+  }
+  bar.style.transform = 'scaleX(' + position / duration + ')';
+  draw(exercise, exercise ? position - exercise.start : 0);
+}
+
+function tick(timestamp) {
+  position = Math.min(duration, Math.max(0, (timestamp - startTime) / 1000));
+  render();
+  if (position === duration) {
+    startTime = null;
+    frame = null;
+    play.textContent = 'Noch einmal';
+    return;
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function togglePlayback() {
+  if (startTime !== null) {
+    position = Math.min(duration, (performance.now() - startTime) / 1000);
+    cancelAnimationFrame(frame);
+    frame = null;
+    startTime = null;
+    render();
+    play.textContent = position === duration ? 'Noch einmal' : 'Weiter';
+    return;
+  }
+  if (position >= duration) position = 0;
+  started = true;
+  startTime = performance.now() - position * 1000;
+  play.textContent = 'Pause';
+  render();
+  frame = requestAnimationFrame(tick);
+}
+
+function syncFullscreen() {
+  const expanded = Boolean(document.fullscreenElement) || player.classList.contains('expanded');
+  fullscreen.textContent = expanded ? 'Vollbild verlassen' : 'Vollbild';
+  fullscreen.setAttribute('aria-pressed', String(expanded));
+}
+
+async function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    await document.exitFullscreen();
+  } else if (player.classList.contains('expanded')) {
+    player.classList.remove('expanded');
+  } else {
+    try {
+      await player.requestFullscreen();
+    } catch {
+      player.classList.add('expanded');
+    }
+  }
+  syncFullscreen();
+}
+
+play.addEventListener('click', togglePlayback);
+fullscreen.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && player.classList.contains('expanded')) {
+    player.classList.remove('expanded');
+    syncFullscreen();
+  }
+});
+
+new ResizeObserver(() => {
+  ({ width, height } = canvas.getBoundingClientRect());
+  pixelRatio = Math.min(devicePixelRatio, 2);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  render();
+}).observe(canvas);
+render();
+</script>
+</body>
+</html>
