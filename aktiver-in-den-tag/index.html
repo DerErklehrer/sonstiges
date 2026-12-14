@@ -8,10 +8,11 @@
 :root{font-family:system-ui,sans-serif;color:#203841;background:#f7f3ed;line-height:1.55;--accent:#941c4b;--border:#dfd3c7}
 *{box-sizing:border-box}
 body{margin:0}
-main,header a{color:inherit}
-header .wrap{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
+main,header .wrap{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
 header{background:#203841;color:#fffaf0;border-bottom:5px solid #eea64c}
-header .wrap{padding:.9rem 0;font-weight:700}
+header .wrap{padding:.65rem 0;font-weight:700}
+header .overview-link{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .8rem;border:1px solid #fffaf0;border-radius:8px;color:#fffaf0;text-decoration:none}
+header .overview-link:hover,header .overview-link:focus-visible{background:#fffaf0;color:#203841;outline-color:#eea64c}
 main{padding:clamp(1.7rem,5vw,3.8rem) 0 3rem}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(2rem,6.6vw,4.35rem);letter-spacing:-.05em;line-height:1.05;margin:.36rem 0 .76rem;max-width:22ch}
@@ -36,7 +37,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="../vertretung/">Alle Vertretungsstunden</a></div></header>
+<header><div class="wrap"><a class="overview-link" href="../vertretung/">Alle Vertretungsstunden</a></div></header>
 <main>
 <p class="meta">Vertretung erste Stunde · 42 Minuten</p>
 <h1>Etwas aktiver in den Tag starten</h1>
@@ -45,8 +46,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 <section aria-labelledby="bewegung">
   <div class="section-heading"><span class="time">Minute 0–17</span><h2 id="bewegung">Bewegung am Platz</h2></div>
   <p>Mach dir etwas Platz am Tisch. Die stumme Animation führt dich 15 Minuten durch Aufwärmen, drei aktive Runden und einen ruhigen Ausklang. Bewege dich leise und bleib bei kleinen Schritten. Setz dich danach für die Wahlzeit hin.</p>
-  <div class="player"><iframe src="mitmachen.html?v=zeitleiste" title="15 Minuten Bewegung am Platz" allow="fullscreen" allowfullscreen></iframe></div>
-  <p class="links"><a href="mitmachen.html?v=zeitleiste">Animation einzeln öffnen</a><a href="#wahlzeit">Zur stillen Wahlzeit</a></p>
+  <div class="player"><iframe src="mitmachen.html?v=seitenlayout" title="15 Minuten Bewegung am Platz" allow="fullscreen" allowfullscreen></iframe></div>
+  <p class="links"><a href="mitmachen.html?v=seitenlayout">Animation einzeln öffnen</a><a href="#wahlzeit">Zur stillen Wahlzeit</a></p>
 </section>
 
 <section id="wahlzeit" aria-labelledby="wahl">
